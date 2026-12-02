@@ -1,4 +1,306 @@
-  <script>
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>ESTADO DE CUENTA - PRÉSTAMO</title>
+  <link rel="icon" href="https://github.com/rimedhn/serfin/blob/main/Logo%20Serfin%20Corto.png?raw=true" type="image/x-icon">
+  <style>
+    body { 
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
+      background: #f5f5f5; 
+      padding: 0; 
+      margin: 0; 
+    }
+    .estado-cuenta-container { 
+      width: 8in; 
+      margin: 20px auto; 
+      background: #fff; 
+      min-height: 10in; 
+      padding: 0.6in 0.5in; 
+      position: relative; 
+      box-shadow: 0 0 20px rgba(0,0,0,0.1);
+      border-radius: 8px;
+    }
+    .header-logo-table { 
+      width: 100%; 
+      border: none; 
+      margin-bottom: 20px;
+    }
+    .logo-img { 
+      width: 90px; 
+      height: 90px; 
+      object-fit: contain; 
+    }
+    .empresa { 
+      font-size: 24px; 
+      font-weight: bold; 
+      letter-spacing: 1.5px; 
+      color: #1a1a1a;
+      margin-bottom: 5px;
+    }
+    .empresa-info { 
+      font-size: 13px; 
+      color: #555; 
+      line-height: 1.6;
+    }
+    hr {
+      border: none;
+      border-top: 2px solid #1D70B7;
+      margin: 15px 0;
+    }
+    h2 { 
+      font-size: 20px; 
+      font-weight: bold; 
+      margin: 20px 0 15px 0; 
+      text-align: center; 
+      color: #1D70B7;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+    .seccion-titulo { 
+      font-size: 16px; 
+      font-weight: bold; 
+      margin: 20px 0 10px 0; 
+      text-align: left; 
+      color: #1a1a1a;
+      border-left: 4px solid #1D70B7;
+      padding-left: 10px;
+      background: #f8f9fa;
+      padding: 8px 10px;
+    }
+    .datos-basicos { 
+      margin: 15px 0; 
+      font-size: 15px; 
+      background: #f8f9fa;
+      padding: 15px;
+      border-radius: 5px;
+      border: 1px solid #e0e0e0;
+    }
+    .datos-basicos span {
+      display: inline-block;
+      margin-right: 30px;
+    }
+    .desc-lote-table-custom { 
+      width: 100%; 
+      table-layout: fixed; 
+      border: none; 
+      font-size: 14px; 
+      margin-top: 10px; 
+      background: #fff;
+    }
+    .desc-lote-table-custom td { 
+      border: none; 
+      background: #fff; 
+      padding: 8px 10px; 
+      vertical-align: top; 
+      line-height: 1.8;
+    }
+    .desc-lote-left { 
+      width: 55%; 
+    }
+    .desc-lote-right { 
+      width: 45%; 
+      text-align: right; 
+    }
+    .cuota-saldo-area { 
+      width: 70%; 
+      margin-left: auto;
+      margin-right: 0;
+      display: flex; 
+      flex-direction: column; 
+      align-items: flex-end; 
+      margin-bottom: 10px; 
+      margin-top: 10px;
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      padding: 15px 20px;
+      border-radius: 8px;
+      color: white;
+    }
+    .tasa-line { 
+      font-size: 14px; 
+      margin-bottom: 8px; 
+      font-weight: 500;
+    }
+    .cuota-line { 
+      font-size: 18px; 
+      font-weight: bold; 
+      padding-bottom: 5px;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .saldo-inicial {
+      font-size: 18px; 
+      font-weight: bold; 
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.2);
+    }
+    .pagos-table { 
+      width: 100%; 
+      border-collapse: collapse; 
+      font-size: 11px; 
+      margin-top: 5px; 
+      box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    }
+    .pagos-table th { 
+      padding: 8px 4px; 
+      border: 1px solid #ccc; 
+      background: linear-gradient(to bottom, #4a5568 0%, #2d3748 100%); 
+      color: white;
+      font-size: 11px !important; 
+      text-align: center !important; 
+      white-space: nowrap; 
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .pagos-table td { 
+      padding: 6px 4px; 
+      border: 1px solid #ddd; 
+      text-align: right; 
+      white-space: nowrap; 
+      font-size: 11px;
+    }
+    .pagos-table tbody tr:nth-child(even) { 
+      background: #f8f9fa; 
+    }
+    .pagos-table tbody tr:hover {
+      background: #e8f4f8;
+      transition: background 0.2s;
+    }
+    .pagos-table td.izq, .pagos-table th.izq { 
+      text-align: left; 
+      white-space: normal; 
+    }
+    /* Ajuste de ancho de columnas */
+    .pagos-table th.fecha-col, .pagos-table td.fecha-col { width: 9%; }
+    .pagos-table th.mes-col, .pagos-table td.mes-col { width: 12%; }
+    .pagos-table th.pago-col, .pagos-table td.pago-col { width: 8%; }
+    .pagos-table th.nocol-col, .pagos-table td.nocol-col { width: 5%; }
+    .pagos-table th.capital-col, .pagos-table td.capital-col { width: 11%; }
+    .pagos-table th.int-col, .pagos-table td.int-col { width: 10%; }
+    .pagos-table th.cuota-col, .pagos-table td.cuota-col { width: 10%; }
+    .pagos-table th.atraso-col, .pagos-table td.atraso-col { width: 6%; }
+    .pagos-table th.mora-col, .pagos-table td.mora-col { width: 8%; }
+    .pagos-table th.abonocap-col, .pagos-table td.abonocap-col { width: 8%; }
+    .pagos-table th.saldo-col, .pagos-table td.saldo-col { width: 11%; }
+    .pagos-table td.cuota-nivelada, .pagos-table th.cuota-nivelada { 
+      background: #ffe385; 
+      font-weight: bold; 
+    }
+    .pagos-table td.saldo-actual { 
+      font-weight: bold; 
+      color: #c53030; 
+      background: #fff5f5;
+    }
+    .footer-info {
+      margin-top: 30px;
+      padding-top: 20px;
+      border-top: 2px solid #e0e0e0;
+      font-size: 12px;
+      color: #666;
+      text-align: center;
+    }
+    @media print {
+      body { 
+        background: #fff !important; 
+      }
+      .estado-cuenta-container { 
+        page-break-after: always; 
+        box-shadow: none;
+        margin: 0;
+      }
+      .fecha-contrato { 
+        color: #c53030 !important;
+      }
+      .pagos-table { 
+        font-size: 10px !important; 
+      }
+      .pagos-table th { 
+        font-size: 10px !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .pagos-table td {
+        font-size: 10px !important;
+      }
+      .cuota-saldo-area {
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="estado-cuenta-container">
+    <table class="header-logo-table">
+      <tr>
+        <td style="width:110px;vertical-align:top;">
+          <img class="logo-img" src="https://github.com/rimedhn/serfin/blob/main/Logo%20Serfin%20Corto.png?raw=true" alt="Logo" />
+        </td>
+        <td>
+          <div class="empresa">SERFIN</div>
+          <div class="empresa-info">RTN. 0000-0000-00000</div>
+          <div class="empresa-info">San Marcos, Ocotepeque.</div>
+          <div class="empresa-info"> admon.serfin1@gmail.com • Teléfonos: +504 9283-6436</div>
+        </td>
+      </tr>
+    </table>
+    <hr>
+    <h2>Estado de Cuenta de Préstamo</h2>
+    <div class="datos-basicos">
+      <span><b>Cliente:</b> <span id="NombreCliente"></span></span>
+      <span><b>No. de Préstamo:</b> <span id="NoPrestamo"></span></span>
+    </div>
+
+    <div class="seccion-titulo">DESCRIPCIÓN DEL PRÉSTAMO</div>
+    <table class="desc-lote-table-custom">
+      <tr>
+        <td class="desc-lote-left">
+          <b>Monto del Préstamo:</b> <span id="Monto"></span><br>
+          <b>Gastos Administrativos:</b> <span id="Gastos"></span><br>
+          <b>Monto Financiado:</b> <span id="Financiado"></span><br>
+          <b>Frecuencia de Pago:</b> <span id="PeriodoPago"></span>
+        </td>
+        <td class="desc-lote-right">
+          <b>Producto:</b> <span id="Producto"></span><br>
+          <b>Destino del Préstamo:</b> <span id="DestinoPrestamo"></span><br>
+          <b>Fecha de Aprobación:</b> <span class="fecha-contrato" id="FechaAprobado"></span><br>
+          <b>Plazo:</b> <span id="PlazoLetras"></span>
+        </td>
+      </tr>
+    </table>
+
+    <div class="seccion-titulo" style="margin-top:25px;">DETALLE DE PAGOS</div>
+    <div class="cuota-saldo-area">
+      <div class="tasa-line">Tasa: <span id="TasaDisplay"></span> | Tipo: <span id="TipoTasa"></span></div>
+      <div class="cuota-line">CUOTA CALCULADA: <span id="CuotaNiveladaCalculo"></span></div>
+      <div class="saldo-inicial">SALDO INICIAL: <span id="SaldoInicial"></span></div>
+    </div>
+
+    <table class="pagos-table" id="pagosTable">
+      <thead>
+        <tr>
+          <th class="izq fecha-col">Fecha</th>
+          <th class="mes-col" id="thMes">Mes</th>
+          <th class="pago-col">Pago</th>
+          <th class="nocol-col">No.</th>
+          <th class="capital-col">Capital</th>
+          <th class="int-col">Interés</th>
+          <th class="cuota-col">Cuota</th>
+          <th class="atraso-col">Atraso</th>
+          <th class="mora-col">Mora</th>
+          <th class="abonocap-col">Abono Cap.</th>
+          <th class="saldo-col saldo-actual">Saldo Actual</th>
+        </tr>
+      </thead>
+      <tbody id="detallePagosBody"></tbody>
+    </table>
+
+    <div class="footer-info">
+      Este documento es un estado de cuenta oficial. Para cualquier aclaración, contacte a nuestras oficinas.
+    </div>
+  </div>
+
+<script>
     const openSheetPrestamo = "https://opensheet.elk.sh/1P2JNWqJCiX0J6id8b7u4t-3bBbdhx26u2oR0zQaRqok/Prestamo";
     const openSheetAbono = "https://opensheet.elk.sh/1P2JNWqJCiX0J6id8b7u4t-3bBbdhx26u2oR0zQaRqok/Abono%20prestamo";
 
