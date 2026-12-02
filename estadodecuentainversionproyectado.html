@@ -419,8 +419,8 @@
   </div>
 
   <script>
-    const openSheetPrestamo = "https://opensheet.elk.sh/1P2JNWqJCiX0J6id8b7u4t-3bBbdhx26u2oR0zQaRqok/Prestamo";
-    const openSheetAbono = "https://opensheet.elk.sh/1P2JNWqJCiX0J6id8b7u4t-3bBbdhx26u2oR0zQaRqok/Abono prestamo";
+    // URL del Web App de Google Apps Script (termina en /exec)
+    const APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyNyq6y2GEdDO79cKEJE0bxVQhTzkPvumtdy76uvCwWATziQYbUnVu02L9t6krsf3yR/exec";
 
     // NUEVO: modo de visualización ("fija" | "dinamica")
     let modoVisualizacion = null;
@@ -429,7 +429,42 @@
       var urlParams = new URLSearchParams(window.location.search);
       return urlParams.get(param);
     }
-    function fetchJSON(url){ return fetch(url).then(r=>r.json()); }
+    function normalizarId(valor) {
+      return valor == null ? "" : String(valor).trim();
+    }
+
+    // Consulta el Web App y devuelve el préstamo y sus abonos.
+    async function consultarEstadoCuenta(idprestamo) {
+      if (!APPS_SCRIPT_URL || APPS_SCRIPT_URL.indexOf("PEGAR_AQUI") !== -1) {
+        throw new Error("Falta configurar APPS_SCRIPT_URL con la URL del Web App.");
+      }
+
+      let respuesta;
+      try {
+        respuesta = await fetch(APPS_SCRIPT_URL + "?idprestamo=" + encodeURIComponent(idprestamo));
+      } catch (error) {
+        console.error("Error de conexión con Apps Script:", error);
+        throw new Error("No se pudo conectar con Apps Script. Verifique la URL y que el acceso del Web App sea 'Cualquier usuario'.");
+      }
+
+      if (!respuesta.ok) {
+        throw new Error("Apps Script respondió con HTTP " + respuesta.status + ".");
+      }
+
+      let datos;
+      try {
+        datos = JSON.parse(await respuesta.text());
+      } catch (error) {
+        console.error("Respuesta no válida de Apps Script:", error);
+        throw new Error("Apps Script no devolvió JSON válido. Verifique que la URL termine en /exec y que el acceso sea 'Cualquier usuario'.");
+      }
+
+      if (!datos || datos.ok !== true) {
+        if (datos && datos.codigo === "NO_ENCONTRADO") return null;
+        throw new Error((datos && datos.error) || "Respuesta inesperada de Apps Script.");
+      }
+      return { prestamo: datos.prestamo, abonos: datos.abonos || [] };
+    }
 
     function formatCurrency(num){ if(isNaN(num))return "L 0.00"; return "L "+parseFloat(num).toLocaleString('es-HN',{minimumFractionDigits:2,maximumFractionDigits:2}); }
     function parseNumber(val){ if(val==undefined || val==null) return 0; val=(""+val).replace("L","").replace("$","").replace(/,/g,"").trim(); return parseFloat(val)||0; }
@@ -633,16 +668,14 @@
       // Espera selección de modo antes de cargar
       modoVisualizacion = await solicitarModoVisualizacion();
 
-      let idprestamo = getQueryParam('idprestamo');
+      let idprestamo = normalizarId(getQueryParam('idprestamo'));
       if (!idprestamo) { alert("Falta el parámetro idprestamo."); return; }
 
-      let [prestamos, abonos] = await Promise.all([
-        fetchJSON(openSheetPrestamo),
-        fetchJSON(openSheetAbono)
-      ]);
+      let resultado = await consultarEstadoCuenta(idprestamo);
+      if (!resultado) { alert("Préstamo no encontrado."); return; }
 
-      let prestamo = prestamos.find(p => String(p.idprestamo) == String(idprestamo));
-      if (!prestamo) { alert("Préstamo no encontrado."); return; }
+      let prestamo = resultado.prestamo;
+      let abonos = resultado.abonos;
 
       let monto = parseNumber(prestamo.Monto);
       let gastos = parseNumber(prestamo.Gastos);
@@ -678,7 +711,7 @@
       let abonosPagados = {};
       if (modoVisualizacion === "dinamica") {
         let abonosPrestamo = abonos
-          .filter(a => String(a.Prestamo) == String(idprestamo) && String((a.Estado||"")).trim().toLowerCase() !== "anulado")
+          .filter(a => String((a.Estado||"")).trim().toLowerCase() !== "anulado")
           .sort((a,b) => {
             let fa = parseDateHoraDMY(a["Fecha Hora"]) || parseDateDMY(a.Fecha || "") || new Date(0);
             let fb = parseDateHoraDMY(b["Fecha Hora"]) || parseDateDMY(b.Fecha || "") || new Date(0);
@@ -792,7 +825,14 @@
       setTimeout(function(){ window.print(); }, 600);
     }
 
-    window.onload = loadEstadoCuenta;
+    window.onload = async function () {
+      try {
+        await loadEstadoCuenta();
+      } catch (error) {
+        console.error("Error al cargar el estado de cuenta:", error);
+        alert("No se pudo cargar el estado de cuenta. " + error.message);
+      }
+    };
   </script>
 </body>
 </html>
