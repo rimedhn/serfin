@@ -187,16 +187,20 @@
           <td class="informasi" style="width: 50%;">MONTO</td>
         </tr>
         <tr>
+          <td class="informasi" style="width: 50%;">VALOR CUOTA:</td>
+          <td class="informasi" style="width: 50%;" id="valorCuota"></td>
+        </tr>
+        <tr>
           <td class="informasi" style="width: 50%;">MORA:</td>
           <td class="informasi" style="width: 50%;" id="recargo"></td>
         </tr>
         <tr>
-          <td class="informasi" style="width: 50%;">TOTAL PAGO:</td>
-          <td class="informasi" style="width: 50%;" id="total"></td>
+          <td class="informasi" style="width: 50%;">TOTAL A PAGAR:</td>
+          <td class="informasi" style="width: 50%;" id="requerido"></td>
         </tr>
         <tr>
-          <td class="informasi" style="width: 50%;">VALOR CUOTA:</td>
-          <td class="informasi" style="width: 50%;" id="valorCuota"></td>
+          <td class="informasi" style="width: 50%;">TOTAL PAGADO:</td>
+          <td class="informasi" style="width: 50%;" id="total"></td>
         </tr>
         <tr>
           <td class="informasi" style="width: 50%;">SALDO CUOTA:</td>
@@ -277,6 +281,7 @@
       setTextContent("recargo", getUrlParameter("recargo"));
       setTextContent("total", getUrlParameter("total"));
       setTextContent("valorCuota", getUrlParameter("valorCuota"));
+      setTextContent("requerido", getUrlParameter("requerido"));
       setTextContent("saldoCuota", getUrlParameter("saldoCuota"));
       setTextContent("saldoAnterior", getUrlParameter("saldoAnterior"));
       setTextContent("pago", getUrlParameter("pago"));
