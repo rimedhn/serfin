@@ -194,11 +194,19 @@
           <td class="informasi" style="width: 50%;">TOTAL PAGO:</td>
           <td class="informasi" style="width: 50%;" id="total"></td>
         </tr>
+        <tr>
+          <td class="informasi" style="width: 50%;">VALOR CUOTA:</td>
+          <td class="informasi" style="width: 50%;" id="valorCuota"></td>
+        </tr>
+        <tr>
+          <td class="informasi" style="width: 50%;">SALDO CUOTA:</td>
+          <td class="informasi" style="width: 50%;" id="saldoCuota"></td>
+        </tr>
       </table>
       <div class="separador"></div>
       <div id="montoLetras" style="text-align: center"></div>
       <div class="separador"></div>
-      <div align="center">RESUMEN</div>
+      <div align="center">RESUMEN CAPITAL</div>
       <div class="separador"></div>
       <table>
         <tr>
@@ -221,6 +229,7 @@
       <div class="separador"></div>
           <span id="observaciones"></span><br />
       <div class="separador"></div>
+      <div align="center">Nota: Saldos finales se calculan al momento de la cancelacion total y la mora al momento de cada pago.</div><br />
       <div align="center">Gracias por su preferencia!!</div><br />
       <div align="center">Original: Cliente, Copia: Emisor</div>
       <div class="separador"></div>
@@ -267,6 +276,8 @@
       setTextContent("medioDePago", getUrlParameter("medioDePago"));
       setTextContent("recargo", getUrlParameter("recargo"));
       setTextContent("total", getUrlParameter("total"));
+      setTextContent("valorCuota", getUrlParameter("valorCuota"));
+      setTextContent("saldoCuota", getUrlParameter("saldoCuota"));
       setTextContent("saldoAnterior", getUrlParameter("saldoAnterior"));
       setTextContent("pago", getUrlParameter("pago"));
       setTextContent("saldo", getUrlParameter("saldo"));
